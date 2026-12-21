@@ -14,6 +14,8 @@ scramble, paint your own cube, solve it and step through the answer right in the
 
 ### ▶ [Try it live: hharsh24.github.io/rubik-cube-solver](https://hharsh24.github.io/rubik-cube-solver/)
 
+[![The web demo mid-solution: a 3D cube, the flat net, and the 19-move solution split into phase 1 and phase 2](docs/demo.jpg)](https://hharsh24.github.io/rubik-cube-solver/)
+
 ---
 
 ## What it does
