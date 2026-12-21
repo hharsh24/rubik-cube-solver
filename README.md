@@ -127,7 +127,7 @@ CI does this on every push to `main` (see [`.github/workflows/pages.yml`](.githu
 
 ```bash
 mkdir -p dist
-em++ -O3 -std=c++17 -Iinclude src/cubie.cpp src/coord.cpp src/solver.cpp src/c_api.cpp \
+em++ -O3 -std=c++17 -fexceptions -Iinclude src/cubie.cpp src/coord.cpp src/solver.cpp src/c_api.cpp \
   -sMODULARIZE=1 -sEXPORT_NAME=createRubik -sENVIRONMENT=web,node \
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 \
   -sEXPORTED_FUNCTIONS=_rubik_init,_rubik_solve,_rubik_apply,_rubik_random \
