@@ -1,0 +1,64 @@
+name: Deploy web demo
+
+# Compiles the C++ solver to WebAssembly with Emscripten, smoke-tests the result in Node,
+# and publishes the static site to GitHub Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
+          "$HOME/emsdk/emsdk" install 3.1.74
+          "$HOME/emsdk/emsdk" activate 3.1.74
+
+      - name: Compile C++ to WebAssembly
+        run: |
+          source "$HOME/emsdk/emsdk_env.sh"
+          mkdir -p dist
+          em++ -O3 -std=c++17 -Iinclude \
+            src/cubie.cpp src/coord.cpp src/solver.cpp src/c_api.cpp \
+            -sMODULARIZE=1 -sEXPORT_NAME=createRubik -sENVIRONMENT=web,node \
+            -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 \
+            -sEXPORTED_FUNCTIONS=_rubik_init,_rubik_solve,_rubik_apply,_rubik_random \
+            -sEXPORTED_RUNTIME_METHODS=cwrap \
+            -o dist/rubik.js
+          cp web/index.html web/style.css web/app.js dist/
+          touch dist/.nojekyll
+          ls -la dist
+
+      - name: Smoke-test the WebAssembly module
+        run: |
+          source "$HOME/emsdk/emsdk_env.sh"
+          node web/smoke-test.cjs dist/rubik.js
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

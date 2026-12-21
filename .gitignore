@@ -1,0 +1,14 @@
+# build output
+build/
+cmake-build-*/
+dist/
+out/
+
+# generated WebAssembly (built by CI, see .github/workflows/pages.yml)
+web/rubik.js
+web/rubik.wasm
+
+# IDEs
+.idea/
+.vscode/
+*.user

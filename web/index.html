@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rubik's Cube Solver — C++ Kociemba two-phase, running in WebAssembly</title>
+  <meta name="description" content="A Rubik's Cube solver written in C++ (Kociemba's two-phase algorithm with IDA* and pattern databases) compiled to WebAssembly. Scramble, paint your own cube, and watch it solve in about 20 moves.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Rubik's Cube Solver</h1>
+      <p class="sub">Kociemba two-phase algorithm · IDA* · pattern databases · written in <b>C++</b>, running in your browser via <b>WebAssembly</b></p>
+    </div>
+    <a class="gh" id="repoLink" href="https://github.com/hharsh24/rubik-cube-solver" target="_blank" rel="noopener">View source on GitHub ↗</a>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="Cube">
+      <div class="scene" id="scene" title="Drag to rotate">
+        <div class="cube" id="cube"></div>
+      </div>
+      <p class="hint">Drag to rotate · keys <kbd>U</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>B</kbd> turn a face (hold <kbd>Shift</kbd> for the inverse) · <kbd>←</kbd> <kbd>→</kbd> step through a solution</p>
+      <div class="net" id="net" aria-label="Unfolded cube"></div>
+    </section>
+
+    <section class="panel">
+      <div class="card">
+        <h2>1 · Set up a cube</h2>
+        <div class="row">
+          <button id="btnRandom" class="primary-outline">🎲 Random cube</button>
+          <button id="btnReset">Reset</button>
+        </div>
+        <div class="row">
+          <input id="scrambleInput" type="text" spellcheck="false" autocomplete="off" placeholder="or type moves: R U R' U' F2 D L'" aria-label="Scramble moves">
+          <button id="btnApply">Apply</button>
+        </div>
+        <div class="moves" id="moveButtons" aria-label="Single moves"></div>
+        <details class="paint">
+          <summary>🎨 Paint a real cube</summary>
+          <p class="small">Pick a colour, then click stickers (on the flat net) to match the cube in your hands. Hold it with <b>white on top</b> and <b>green in front</b>. Centre stickers are fixed.</p>
+          <div class="palette" id="palette"></div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>2 · Solve</h2>
+        <div class="row">
+          <select id="effort" aria-label="Search effort">
+            <option value="fast">Fast — first solution (~23 moves, &lt;10 ms)</option>
+            <option value="balanced" selected>Balanced — 0.2 s of polishing (~20 moves)</option>
+            <option value="deep">Thorough — 1 s of polishing</option>
+          </select>
+          <button id="btnSolve" class="primary" disabled>Solve</button>
+        </div>
+        <div id="message" class="message" role="status" aria-live="polite">Loading the C++ solver…</div>
+      </div>
+
+      <div class="card" id="solutionCard" hidden>
+        <h2>3 · Solution <span id="solutionCount"></span></h2>
+        <div class="stats" id="stats"></div>
+        <div class="chips" id="chips"></div>
+        <div class="row playback">
+          <button id="btnStart" title="Back to start" aria-label="Back to start">⏮</button>
+          <button id="btnPrev" title="Previous move (←)" aria-label="Previous move">◀</button>
+          <button id="btnPlay" class="primary-outline" title="Play / pause">▶ Play</button>
+          <button id="btnNext" title="Next move (→)" aria-label="Next move">▶</button>
+          <button id="btnEnd" title="Jump to solved" aria-label="Jump to end">⏭</button>
+          <button id="btnCopy" title="Copy the move sequence">Copy</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <h2>How it works</h2>
+    <p>The cube is stored as permutations and orientations of 8 corners and 12 edges (43,252,003,274,489,856,000 reachable states). <b>Phase 1</b> is an IDA* search that drives the cube into the subgroup ⟨U, D, R2, L2, F2, B2⟩ using three small coordinates (corner twist, edge flip, slice position) and pattern-database pruning tables. <b>Phase 2</b> is a second IDA* that solves the cube using only those ten moves, with coordinates for corner permutation and edge permutation. Everything you see computed — move tables, pruning tables, the search — is the C++ code from the repository, compiled with Emscripten.</p>
+    <p class="small">Built by <a href="https://github.com/hharsh24" target="_blank" rel="noopener">hharsh24</a> · <a href="https://github.com/hharsh24/rubik-cube-solver" target="_blank" rel="noopener">Source &amp; write-up</a></p>
+  </footer>
+
+  <script src="rubik.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
