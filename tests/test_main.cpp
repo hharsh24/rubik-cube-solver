@@ -1,9 +1,12 @@
 // Dependency-free test runner. Every test checks a *mathematical fact*, so a passing
 // suite is strong evidence that the hand-written move tables and coordinates are right.
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <random>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "rubik/c_api.h"
